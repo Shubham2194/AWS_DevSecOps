@@ -5,9 +5,10 @@ Step 1 - Install Jenkins
 bash install.sh
 ```
 
-<img width="959" height="473" alt="image" src="https://github.com/user-attachments/assets/c4a8a395-7506-4908-85f5-7d8efa04b482" />
+<img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/422bd0ae-acce-4a50-9561-f55e6808cc0d" />
 
 
-<img width="659" height="46" alt="image" src="https://github.com/user-attachments/assets/1b599956-8ffe-4b85-9bce-40f9c8e7c78a" />
+<img width="659" height="42" alt="image" src="https://github.com/user-attachments/assets/0a948eec-8efe-40b1-9664-b632250a80ef" />
+
 
 Step 2 -
