@@ -20,3 +20,9 @@ sudo systemctl status jenkins.service
 ```
 
 <img width="950" height="298" alt="image" src="https://github.com/user-attachments/assets/b284e511-fba5-4788-b306-c05777af2f23" />
+
+
+localhost:8080
+
+<img width="958" height="470" alt="image" src="https://github.com/user-attachments/assets/0ccda59d-56b7-490a-b9a1-a0012cde9a78" />
+
