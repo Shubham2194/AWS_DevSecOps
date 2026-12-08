@@ -26,3 +26,14 @@ localhost:8080
 
 <img width="958" height="470" alt="image" src="https://github.com/user-attachments/assets/0ccda59d-56b7-490a-b9a1-a0012cde9a78" />
 
+Step 3 -
+Setup Jenkins
+
+Get admin pass
+```
+cat /var/lib/jenkins/secrets/initialAdminPassword
+```
+
+Install suggested plugins
+
+<img width="959" height="461" alt="image" src="https://github.com/user-attachments/assets/40b67376-c1b4-4df8-b95e-0d1a7c8841b9" />
