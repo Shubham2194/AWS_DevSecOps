@@ -1,0 +1,16 @@
+pipeline{
+    agent any
+    stages {
+        stage('build'){
+            sh '''
+            npm install
+            '''
+        }
+        stage('SAST'){
+            sh '''
+            ech 'testing'
+            '''
+        }
+
+    }
+}
