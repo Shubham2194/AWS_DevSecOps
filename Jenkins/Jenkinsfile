@@ -1,16 +1,26 @@
 pipeline{
     agent any
+    environment {
+        Image_tag = "${BUILD_NUMBER}"
+        Image_name = "backend-app"
+
+    }
     stages {
         stage('build'){
-            sh '''
-            npm install
-            '''
+            steps {
+                dir('backend'){
+                    sh '''
+                    docker build -t ${Image_name}:${Image_tag} .
+                    '''
+                }
+            }
+
         }
-        stage('SAST'){
-            sh '''
-            ech 'testing'
-            '''
-        }
+        // stage('SAST'){
+        //     sh '''
+        //     ech 'testing'
+        //     '''
+        // }
 
     }
 }
