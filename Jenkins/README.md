@@ -1,4 +1,8 @@
 Install Jenkins and Setup devSecOps Pipeline with Github
+Official Page - https://www.jenkins.io/doc/book/installing/linux/ 
+
+I am installing Jenkins on my machine , you can also deploy using Docker.
+
 Step 1 - Install Jenkins
 
 ```
