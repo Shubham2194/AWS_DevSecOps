@@ -27,6 +27,9 @@ trivy --version
 echo "Trivy installation completed!"
 ```
 
+<img width="3356" height="1156" alt="image" src="https://github.com/user-attachments/assets/d91887f6-aa13-48dc-9f30-2e4a1b178aa6" />
+
+
 ```
 Test Trivy
 
