@@ -43,11 +43,7 @@ Scan Kubernetes configuration files:
 trivy config .
 ```
 
-<img width="3360" height="652" alt="image" src="https://github.com/user-attachments/assets/0f3f2cb7-83be-4fe1-8deb-75f2fdf5dad0" />
 
 
+<img width="3356" height="2028" alt="image" src="https://github.com/user-attachments/assets/48f0306c-9f8e-499e-9910-60bc05b30b5d" />
 
-
-Save and execute:
-chmod +x trivy.sh
-./trivy.sh
