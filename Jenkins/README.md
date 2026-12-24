@@ -88,3 +88,10 @@ Start	nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 &
 Logs	tail -f jenkins.log
 Check	ps aux \| grep jenkins
 Stop	pkill -f 'jenkins.war'
+
+
+
+<img width="3358" height="1334" alt="image" src="https://github.com/user-attachments/assets/96d2a1d3-cd86-42b6-899b-f80c6e9c1a0d" />
+
+
+
