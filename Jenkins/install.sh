@@ -1,5 +1,7 @@
 #!/bin/bash
 
+#linux 
+
 #Jdk 21
 sudo apt update -y && sudo apt install -y wget apt-transport-https gpg
 wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null
@@ -30,3 +32,16 @@ sudo apt update -y
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
 docker compose version
+
+
+#Mac
+
+brew install --cask temurin@21
+java -version
+
+
+mkdir -p ~/jenkins-server && cd ~/jenkins-server
+curl -fL https://get.jenkins.io/war-stable/latest/jenkins.war -o jenkins.war
+
+ls -lh jenkins.war
+java -jar jenkins.war --httpPort=8080

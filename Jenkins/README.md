@@ -3,7 +3,7 @@ Official Page - https://www.jenkins.io/doc/book/installing/linux/
 
 I am installing Jenkins on my machine , you can also deploy using Docker.
 
-Step 1 - Install Jenkins
+Step 1 - Install Jenkins (Linux)
 
 ```
 bash install.sh
@@ -41,3 +41,50 @@ cat /var/lib/jenkins/secrets/initialAdminPassword
 Install suggested plugins
 
 <img width="959" height="461" alt="image" src="https://github.com/user-attachments/assets/40b67376-c1b4-4df8-b95e-0d1a7c8841b9" />
+
+####
+Install Jenkins (Macos)
+###
+
+```
+mkdir -p ~/jenkins-server
+cd ~/jenkins-server
+
+curl -fL https://get.jenkins.io/war-stable/latest/jenkins.war -o jenkins.war
+
+ls -lh jenkins.war
+
+java -jar jenkins.war --httpPort=8080
+```
+
+
+Start Jenkins in the background
+cd ~/jenkins-server
+
+nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 &
+
+
+
+2. Verify Jenkins is running
+ps aux | grep jenkins
+
+
+Or:
+curl -I http://localhost:8080
+cat /Users/apple/.jenkins/secrets/initialAdminPassword
+
+
+3. Check Jenkins logs
+tail -f ~/jenkins-server/jenkins.log
+
+
+4. Stop Jenkins
+pkill -f 'jenkins.war'
+
+
+5. Access Jenkins
+Task	Command
+Start	nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 &
+Logs	tail -f jenkins.log
+Check	ps aux \| grep jenkins
+Stop	pkill -f 'jenkins.war'
