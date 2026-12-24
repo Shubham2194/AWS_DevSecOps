@@ -1,5 +1,6 @@
 # Trivy
 
+#Linux
 ```nano trivy.sh
 ```
 
@@ -15,4 +16,32 @@ sudo apt-get install trivy -y
 bash trivy.sh
 ```
 
+#Mac
+```
+#!/bin/bash
 
+echo "Installing Trivy on macOS..."
+brew install trivy
+echo "Verifying Trivy installation..."
+trivy --version
+echo "Trivy installation completed!"
+```
+
+```
+Test Trivy
+
+Scan a Docker image:
+trivy image nginx:latest
+
+Scan your local filesystem:
+trivy fs .
+
+Scan Kubernetes configuration files:
+trivy config .
+```
+
+
+
+Save and execute:
+chmod +x trivy.sh
+./trivy.sh
