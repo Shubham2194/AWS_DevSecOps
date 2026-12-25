@@ -1,5 +1,5 @@
 # Trivy
-
+(Scan whole file system and Image )
 #Linux
 ```nano trivy.sh
 ```
