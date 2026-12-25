@@ -94,4 +94,16 @@ Stop	pkill -f 'jenkins.war'
 <img width="3358" height="1334" alt="image" src="https://github.com/user-attachments/assets/96d2a1d3-cd86-42b6-899b-f80c6e9c1a0d" />
 
 
+6. Plugins that we need for our setup
+
+Go to manage Jenkins > Plugins > Available Plugins
+- Sonarqube Scanner
+- Sonar Quality Gates
+- OWASP Dependency-check
+- Docker
+
+<img width="3358" height="1096" alt="image" src="https://github.com/user-attachments/assets/47818239-27c5-4d28-bb9a-e9af9852ffaf" />
+
+<img width="2708" height="1386" alt="image" src="https://github.com/user-attachments/assets/8ce12b0f-f639-425a-b358-d28549fb5bbb" />
+
 
