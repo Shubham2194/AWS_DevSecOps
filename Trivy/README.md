@@ -1,6 +1,8 @@
 # Trivy
-(Scan whole file system and Image )
-#Linux
+
+(Scan whole file system and Image for any vulnerability)
+
+#Linux OS
 ```nano trivy.sh
 ```
 
@@ -16,7 +18,7 @@ sudo apt-get install trivy -y
 bash trivy.sh
 ```
 
-#Mac
+#Mac OS
 ```
 #!/bin/bash
 
