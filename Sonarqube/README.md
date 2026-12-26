@@ -70,7 +70,14 @@ Go to Jenkins > Manage Jenkins > System > SonarQube servers
 
 <img width="1676" height="1162" alt="image" src="https://github.com/user-attachments/assets/bedf146a-7f77-43e4-838f-0231c4beca97" />
 
-**Once we done this Our Jenkins and Sonar are integrated 
+Step 5 - Sonarqube Gates Setup
+
+Goto Manage Jeknins > Tools > SonarQube Scanner installations
+
+<img width="3276" height="1356" alt="image" src="https://github.com/user-attachments/assets/8cc4df19-4275-455b-929d-8d92a47d8420" />
+
+
+**Once we done this Our Jenkins and Sonar are integrated completely
 **
 
 
