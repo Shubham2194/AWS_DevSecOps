@@ -10,6 +10,13 @@ sonar-install.sh
 #!/bin/bash
 docker run -itd --name sonarqube-server -m 2g -p 9000:9000 sonarqube:lts-community
 ```
+```
+Update conatiner RAM if already deployed 
+
+```
+docker update --memory 2g --memory-swap 2g sonarqube-server
+docker stats (check how much memory container is utilizing)
+```
 
 ```
 bash sonar-install.sh
