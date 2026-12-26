@@ -8,7 +8,7 @@ sonar-install.sh
 
 ```
 #!/bin/bash
-docker run -itd --name sonarqube-server -p 9000:9000 sonarqube:lts-community
+docker run -itd --name sonarqube-server -m 2g -p 9000:9000 sonarqube:lts-community
 ```
 
 ```
