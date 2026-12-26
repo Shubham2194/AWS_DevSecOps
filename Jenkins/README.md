@@ -1,109 +1,87 @@
-Install Jenkins and Setup devSecOps Pipeline with Github
-Official Page - https://www.jenkins.io/doc/book/installing/linux/ 
+# Jenkins
 
-I am installing Jenkins on my machine , you can also deploy using Docker.
+Jenkins orchestrates the pipeline in the repository root [`Jenkinsfile`](../Jenkinsfile). That pipeline checks out the code, runs SonarQube and OWASP Dependency-Check, waits for the SonarQube quality gate, runs Trivy, then deploys with Docker Compose.
 
-Step 1 - Install Jenkins (Linux)
+`Jenkins/Jenkinsfile` is a separate build-only example. Use the root `Jenkinsfile` for the complete proof-of-concept pipeline.
 
-```
+## Install Jenkins
+
+For Ubuntu/Debian, the repository includes [`install.sh`](install.sh):
+
+```bash
+cd Jenkins
 bash install.sh
 ```
 
-<img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/422bd0ae-acce-4a50-9561-f55e6808cc0d" />
+The script installs Java 21, Jenkins, Docker Engine, and the Docker Compose plugin. Review the script before running it, since it makes system-wide package and service changes.
 
+For other installation methods, use the [official Jenkins installation guide](https://www.jenkins.io/doc/book/installing/).
 
-<img width="659" height="42" alt="image" src="https://github.com/user-attachments/assets/0a948eec-8efe-40b1-9664-b632250a80ef" />
+After Jenkins starts, open `http://localhost:8080`. Get the initial administrator password on a Linux host with:
 
-
-Step 2 - 
-Jenkins
-<img width="863" height="381" alt="image" src="https://github.com/user-attachments/assets/3f2dd75b-8530-4b38-8150-62e258827e56" />
-
-```
-sudo systemctl status jenkins.service
+```bash
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 ```
 
-<img width="950" height="298" alt="image" src="https://github.com/user-attachments/assets/b284e511-fba5-4788-b306-c05777af2f23" />
+Complete the setup wizard and install the suggested plugins.
 
+### Setup screenshots
 
-localhost:8080
+![Installing Jenkins](https://github.com/user-attachments/assets/422bd0ae-acce-4a50-9561-f55e6808cc0d)
 
-<img width="958" height="470" alt="image" src="https://github.com/user-attachments/assets/0ccda59d-56b7-490a-b9a1-a0012cde9a78" />
+![Jenkins installation output](https://github.com/user-attachments/assets/0a948eec-8efe-40b1-9664-b632250a80ef)
 
-Step 3 -
-Setup Jenkins
+![Jenkins service setup](https://github.com/user-attachments/assets/3f2dd75b-8530-4b38-8150-62e258827e56)
 
-Get admin pass
-```
-cat /var/lib/jenkins/secrets/initialAdminPassword
-```
+![Jenkins service status](https://github.com/user-attachments/assets/b284e511-fba5-4788-b306-c05777af2f23)
 
-Install suggested plugins
+![Jenkins setup wizard](https://github.com/user-attachments/assets/0ccda59d-56b7-490a-b9a1-a0012cde9a78)
 
-<img width="959" height="461" alt="image" src="https://github.com/user-attachments/assets/40b67376-c1b4-4df8-b95e-0d1a7c8841b9" />
+![Installing suggested plugins](https://github.com/user-attachments/assets/40b67376-c1b4-4df8-b95e-0d1a7c8841b9)
 
-####
-Install Jenkins (Macos)
-###
+## Configure tools and credentials
 
-```
+Install the Pipeline, SonarQube Scanner, and OWASP Dependency-Check plugins. Add these tools in **Manage Jenkins → Tools**:
+
+| Tool | Name expected by pipeline |
+| --- | --- |
+| SonarQube Scanner | `Sonar` |
+| OWASP Dependency-Check | `dc` |
+
+In **Manage Jenkins → System**, configure a SonarQube server named `Sonar`. Store its token in Jenkins credentials and select that credential in the server configuration. Do not add tokens to a Jenkinsfile or commit them to Git.
+
+Configure a SonarQube webhook to the Jenkins endpoint `/sonarqube-webhook/`. Use the Jenkins hostname and protocol reachable from the SonarQube service; `localhost` only works when both services share the same host network context.
+
+Install Trivy on the Jenkins agent and make sure `trivy --version` works for the Jenkins user. The pipeline also needs the `docker` CLI, the Compose plugin, and permission to use the Docker daemon. Confirm that by running `docker compose version` and `docker info` as the Jenkins user.
+
+See [SonarQube setup](../Sonarqube/README.md), [OWASP Dependency-Check](../Owasp/README.md), and [Trivy](../Trivy/README.md) for tool-specific instructions.
+
+## Create the Pipeline job
+
+1. Create a **Pipeline** job in Jenkins.
+2. Select **Pipeline script from SCM**, choose Git, and enter the repository URL.
+3. Set the branch to `main` and the script path to `Jenkinsfile`.
+4. Save and run the job.
+
+The quality gate currently uses `abortPipeline: false`. Jenkins records the result but continues to the Trivy scan and deployment even if the gate fails. Set it to `true` if the gate should block deployment.
+
+## Run Jenkins from the WAR on macOS
+
+The WAR method is useful for local experimentation. Install Java 21, then:
+
+```bash
 mkdir -p ~/jenkins-server
 cd ~/jenkins-server
-
 curl -fL https://get.jenkins.io/war-stable/latest/jenkins.war -o jenkins.war
-
-ls -lh jenkins.war
-
 java -jar jenkins.war --httpPort=8080
 ```
 
+For Jenkins to deploy through Docker, the process running the agent still needs access to a Docker CLI, Compose plugin, and daemon. A local WAR server by itself does not configure those.
 
-Start Jenkins in the background
-cd ~/jenkins-server
+### macOS and plugin screenshots
 
-nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 &
+![Jenkins running locally on macOS](https://github.com/user-attachments/assets/96d2a1d3-cd86-42b6-899b-f80c6e9c1a0d)
 
+![Jenkins plugin setup](https://github.com/user-attachments/assets/47818239-27c5-4d28-bb9a-e9af9852ffaf)
 
-
-2. Verify Jenkins is running
-ps aux | grep jenkins
-
-
-Or:
-curl -I http://localhost:8080
-cat /Users/apple/.jenkins/secrets/initialAdminPassword
-
-
-3. Check Jenkins logs
-tail -f ~/jenkins-server/jenkins.log
-
-
-4. Stop Jenkins
-pkill -f 'jenkins.war'
-
-
-5. Access Jenkins
-Task	Command
-Start	nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 &
-Logs	tail -f jenkins.log
-Check	ps aux \| grep jenkins
-Stop	pkill -f 'jenkins.war'
-
-
-
-<img width="3358" height="1334" alt="image" src="https://github.com/user-attachments/assets/96d2a1d3-cd86-42b6-899b-f80c6e9c1a0d" />
-
-
-6. Plugins that we need for our setup
-
-Go to manage Jenkins > Plugins > Available Plugins
-- Sonarqube Scanner
-- Sonar Quality Gates
-- OWASP Dependency-check
-- Docker
-
-<img width="3358" height="1096" alt="image" src="https://github.com/user-attachments/assets/47818239-27c5-4d28-bb9a-e9af9852ffaf" />
-
-<img width="2708" height="1386" alt="image" src="https://github.com/user-attachments/assets/8ce12b0f-f639-425a-b358-d28549fb5bbb" />
-
-
+![Jenkins plugin configuration](https://github.com/user-attachments/assets/8ce12b0f-f639-425a-b358-d28549fb5bbb)

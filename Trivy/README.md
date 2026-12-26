@@ -1,49 +1,45 @@
 # Trivy
 
-(Scan whole file system and Image for any vulnerability)
+Trivy scans filesystems, container images, configuration, and other artifacts for security issues. This proof of concept runs a filesystem scan against the Jenkins workspace.
 
-#Linux OS
-```nano trivy.sh
+## Install
 
-sudo apt-get install wget gnupg
-wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
-sudo apt-get update -y
-sudo apt-get install trivy -y
-```
+On macOS with Homebrew:
 
-```
-bash trivy.sh
-```
-
-#Mac OS
-```
-#!/bin/bash
-
-echo "Installing Trivy on macOS..."
+```bash
 brew install trivy
-echo "Verifying Trivy installation..."
+```
+
+On Ubuntu/Debian, follow Aqua Security's current [Trivy installation instructions](https://trivy.dev/latest/getting-started/installation/). After installation, verify the command is available to the Jenkins agent user:
+
+```bash
 trivy --version
-echo "Trivy installation completed!"
 ```
 
-<img width="3356" height="1156" alt="image" src="https://github.com/user-attachments/assets/d91887f6-aa13-48dc-9f30-2e4a1b178aa6" />
+## Run scans
 
+Scan the current project filesystem:
 
-```
-Test Trivy
-
-Scan a Docker image:
-trivy image nginx:latest
-
-Scan your local filesystem:
+```bash
 trivy fs .
+```
 
-Scan Kubernetes configuration files:
+Scan a container image:
+
+```bash
+trivy image nginx:latest
+```
+
+Scan infrastructure and Kubernetes configuration:
+
+```bash
 trivy config .
 ```
 
+![Trivy installed and available](https://github.com/user-attachments/assets/d91887f6-aa13-48dc-9f30-2e4a1b178aa6)
 
+![Trivy scan output](https://github.com/user-attachments/assets/48f0306c-9f8e-499e-9910-60bc05b30b5d)
 
-<img width="3356" height="2028" alt="image" src="https://github.com/user-attachments/assets/48f0306c-9f8e-499e-9910-60bc05b30b5d" />
+## Pipeline behavior
 
+The root `Jenkinsfile` runs `trivy fs` in table format and archives `trivy-fs-report.txt` in Jenkins. This is a filesystem scan; it does not scan a pushed image. Findings are reported but the pipeline currently has no Trivy severity threshold that blocks deployment.
