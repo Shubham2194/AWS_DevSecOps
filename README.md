@@ -104,5 +104,10 @@ pipeline{
 
 <img width="3360" height="1702" alt="image" src="https://github.com/user-attachments/assets/2acd5339-204a-498e-9d6e-8417e477946c" />
 
+Full CI devSecOps pipeline succdded
+
+<img width="3348" height="1714" alt="image" src="https://github.com/user-attachments/assets/a9e50b5e-d4a3-4a5c-833b-905286b136d0" />
+
+
 
 
