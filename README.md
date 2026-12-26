@@ -1,174 +1,117 @@
-# AWS_DevSecOps PIpeline Using Jenkins
+# AWS DevSecOps Backend Pipeline
 
-AWS_DevSecOps
+An end-to-end DevSecOps proof of concept for a small Node.js REST API. Jenkins runs source and dependency checks, evaluates the SonarQube quality gate, scans the workspace with Trivy, then deploys the backend with Docker Compose.
 
-**Create Pipeline
-**
-<img width="3352" height="1992" alt="image" src="https://github.com/user-attachments/assets/48457ecb-0fe6-47e6-927a-85ad869d5447" />
+This repository demonstrates the pipeline workflow. It is not a production deployment: the API uses in-memory data, and the deployment target is the Docker host available to the Jenkins agent.
 
+## Pipeline overview
 
-<img width="3360" height="1752" alt="image" src="https://github.com/user-attachments/assets/7bd3b122-2aad-4c57-8aed-ca92babbeb0a" />
-
-
-**Added two first steps and check Pipeline
-**
-```
-pipeline{
-    agent any
-    environment{
-        SONAR_HOME = tool "Sonar"
-    }
-    stages{
-        stage("Checkout"){
-            steps{
-                git url: "https://github.com/Shubham2194/AWS_DevSecOps.git" , branch: "main"
-            
-        }
-    }
-        stage("SonarQube Quality Analysis") {
-            steps{
-                withSonarQubeEnv("Sonar"){
-                    sh '''
-                    $SONAR_HOME/bin/sonar-scanner -Dsonar.projectName=DevSecOps -Dsonar.projectKey=DevSecops
-                    '''
-                }
-                
-            }
-        }
-        stage("deploy"){
-            steps{
-                echo 'deployed'
-            
-        }
-    }
-    }
-}
+```text
+Git checkout
+    ↓
+SonarQube code analysis → quality gate
+    ↓
+OWASP Dependency-Check (third-party packages)
+    ↓
+Trivy filesystem scan
+    ↓
+Docker Compose build and deploy
 ```
 
+The pipeline is defined in [`Jenkinsfile`](Jenkinsfile). The backend service and image build are defined by [`docker-compose.yml`](docker-compose.yml) and [`backend/Dockerfile`](backend/Dockerfile).
 
+## Pipeline screenshots
 
-<img width="3360" height="1756" alt="image" src="https://github.com/user-attachments/assets/5899ae08-9ddd-45f6-9198-174481d1ccb5" />
+These screenshots from the original setup show the Jenkins job, analysis, and deployment flow:
 
-Console output prints - ANALYSIS SUCCESSFUL, you can find the results at: http://localhost:9000/dashboard?id=DevSecops
+![Jenkins pipeline setup](https://github.com/user-attachments/assets/48457ecb-0fe6-47e6-927a-85ad869d5447)
 
-Let's check soanr:
+![Jenkins pipeline configuration](https://github.com/user-attachments/assets/7bd3b122-2aad-4c57-8aed-ca92babbeb0a)
 
-<img width="3360" height="1824" alt="image" src="https://github.com/user-attachments/assets/d8f757ba-40ad-4347-84a5-4016bf720130" />
+![Pipeline stages](https://github.com/user-attachments/assets/5899ae08-9ddd-45f6-9198-174481d1ccb5)
 
-**Now we added OWASP and run pileline and it will take 15-20 MIN in first RUN
-**
+![SonarQube project dashboard](https://github.com/user-attachments/assets/d8f757ba-40ad-4347-84a5-4016bf720130)
+
+![SonarQube analysis result](https://github.com/user-attachments/assets/2acd5339-204a-498e-9d6e-8417e477946c)
+
+![Pipeline run](https://github.com/user-attachments/assets/a9e50b5e-d4a3-4a5c-833b-905286b136d0)
+
+![Docker deployment pipeline](https://github.com/user-attachments/assets/e84ebaea-2c0c-44aa-a315-109e774af774)
+
+![Docker deployment](https://github.com/user-attachments/assets/efb02f27-5f2b-49f5-ac9f-e3368038c9af)
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `backend/` | Express API and its container image definition |
+| `docker-compose.yml` | Local and pipeline deployment of the backend on port 3000 |
+| `Jenkinsfile` | Main Jenkins pipeline: SonarQube, OWASP Dependency-Check, Trivy, deploy |
+| `Jenkins/` | Jenkins installation notes, a custom image example, and a build-only pipeline example |
+| `Sonarqube/README.md` | SonarQube setup and Jenkins integration |
+| `Owasp/README.md` | OWASP Dependency-Check setup |
+| `Trivy/README.md` | Trivy installation and scan commands |
+| `LINKEDIN_POST.md` | Draft announcement for this project |
+
+## Prerequisites
+
+- Docker Engine with the Docker Compose plugin
+- Jenkins with a Linux agent that can run Docker commands
+- SonarQube, with a project token and a webhook to Jenkins
+- Jenkins plugins: Pipeline, SonarQube Scanner, and OWASP Dependency-Check
+- Trivy installed on the Jenkins agent
+
+The main Jenkinsfile expects a Jenkins SonarQube server named `Sonar`, a Sonar scanner tool named `Sonar`, and a Dependency-Check installation named `dc`. Configure these under **Manage Jenkins → System/Tools**. Add the Sonar token through Jenkins credentials; do not put tokens in this repository.
+
+See the tool-specific guides in the repository layout above for setup details.
+
+## Run the backend locally
+
+From the repository root:
+
+```bash
+docker compose up --build -d
 ```
 
-pipeline{
-    agent any
-    environment{
-        SONAR_HOME = tool "Sonar"
-    }
-    stages{
-        stage("Checkout"){
-            steps{
-                git url: "https://github.com/Shubham2194/AWS_DevSecOps.git" , branch: "main"
-            
-        }
-    }
-        stage("SonarQube Quality Analysis") {
-            steps{
-                withSonarQubeEnv("Sonar"){
-                    sh '''
-                    $SONAR_HOME/bin/sonar-scanner -Dsonar.projectName=DevSecOps -Dsonar.projectKey=DevSecops
-                    '''
-                }
-                
-            }
-        }
-        stage("Owasp dependency check"){
-            steps{
-                dependencyCheck additionalArguments: "--scan ./" , odcInstallation: "dc"
-                dependencyCheckPublisher pattern: "**/dependency-check-report.xml"
-        }
-    }
-    stage("Sonar Quality gate Scan"){
-        steps{
-            timeout(time: 2 , unit: "MINUTES"){
-            waitForQualityGate abortPipeline: false
-            }
-        }
-    }
-    stage("Trivy filesystem scan"){
-        steps{
-            sh 'triy fs --format table -o trivy-fs-report.html .'  
-            }
-        }
-    }
-}
+Check the API:
+
+```bash
+curl http://localhost:3000/api/tasks
 ```
 
-<img width="3360" height="1702" alt="image" src="https://github.com/user-attachments/assets/2acd5339-204a-498e-9d6e-8417e477946c" />
+Stop the service:
 
-Full CI devSecOps pipeline succdded
-
-<img width="3348" height="1714" alt="image" src="https://github.com/user-attachments/assets/a9e50b5e-d4a3-4a5c-833b-905286b136d0" />
-
-**Lets add CD part
-**
-
-```
-pipeline{
-    agent any
-    environment{
-        SONAR_HOME = tool "Sonar"
-    }
-    stages{
-        stage("Checkout"){
-            steps{
-                git url: "https://github.com/Shubham2194/AWS_DevSecOps.git" , branch: "main"
-            
-        }
-    }
-        stage("SonarQube Quality Analysis") {
-            steps{
-                withSonarQubeEnv("Sonar"){
-                    sh '''
-                    $SONAR_HOME/bin/sonar-scanner -Dsonar.projectName=DevSecOps -Dsonar.projectKey=DevSecops
-                    '''
-                }
-                
-            }
-        }
-        stage("Owasp dependency check"){
-            steps{
-                dependencyCheck additionalArguments: "--scan ./" , odcInstallation: "dc"
-                dependencyCheckPublisher pattern: "**/dependency-check-report.xml"
-        }
-    }
-    stage("Sonar Quality gate Scan"){
-        steps{
-            timeout(time: 5 , unit: "MINUTES"){
-            waitForQualityGate abortPipeline: false
-            }
-        }
-    }
-    stage("Trivy filesystem scan"){
-        steps{
-            sh 'trivy fs --format table -o trivy-fs-report.html .'  
-            }
-        }
-        stage("deploy using docker"){
-            steps{
-                sh 'docker-compose up -d'
-            }
-        }
-    }
-}
+```bash
+docker compose down
 ```
 
+## Configure Jenkins
 
-<img width="3360" height="1778" alt="image" src="https://github.com/user-attachments/assets/e84ebaea-2c0c-44aa-a315-109e774af774" />
+1. Create a Pipeline job pointed at this repository and its root `Jenkinsfile`.
+2. Configure the SonarQube server and scanner names as described above.
+3. Configure OWASP Dependency-Check as `dc` and install Trivy on the agent.
+4. Add a SonarQube webhook targeting `https://<jenkins-host>/sonarqube-webhook/` (use the address reachable from SonarQube).
+5. Give the Jenkins agent access to the Docker daemon and Compose plugin used for deployment.
+6. Run the job and review the Jenkins console, SonarQube project, and generated Dependency-Check and Trivy reports.
 
-<img width="3360" height="1736" alt="image" src="https://github.com/user-attachments/assets/efb02f27-5f2b-49f5-ac9f-e3368038c9af" />
+The quality gate is currently configured with `abortPipeline: false`, so Jenkins records the gate result but does not stop deployment when the gate fails. Change this setting if you want the gate to block deployment.
 
+## API endpoints
 
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/tasks` | Return the in-memory task list |
+| `POST` | `/api/tasks` | Add a task; JSON body: `{"title":"Example"}` |
+| `DELETE` | `/api/tasks/:id` | Remove a task by ID |
 
+## Current scope and next step
 
+The pipeline scans and deploys the backend. It does not automatically remediate findings yet. The planned next phase is to integrate an agentic AI workflow that can explain findings, propose code changes, and eventually open reviewable fixes with appropriate validation and human approval.
 
+## Tool guides
 
+- [Jenkins setup](Jenkins/README.md)
+- [SonarQube](Sonarqube/README.md)
+- [OWASP Dependency-Check](Owasp/README.md)
+- [Trivy](Trivy/README.md)
+- [LinkedIn post draft](LINKEDIN_POST.md)
