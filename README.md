@@ -110,7 +110,9 @@ Full CI devSecOps pipeline succdded
 <img width="3348" height="1714" alt="image" src="https://github.com/user-attachments/assets/a9e50b5e-d4a3-4a5c-833b-905286b136d0" />
 
 **Lets add CD part
-**```
+**
+
+```
 pipeline{
     agent any
     environment{
