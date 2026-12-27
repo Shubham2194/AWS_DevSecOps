@@ -5,6 +5,7 @@ pipeline {
         SONAR_HOME = tool 'Sonar'
         AI_API_URL = 'https://api.openai.com/v1/chat/completions'
         AI_MODEL = 'gpt-4o-mini'
+        SECURITY_EMAIL = 'shubham.shastri1994@gmail.com'
     }
 
     stages {
