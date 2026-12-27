@@ -117,3 +117,12 @@ The pipeline scans and deploys the backend. It does not automatically remediate 
 - [LinkedIn post draft](LINKEDIN_POST.md)
 
 
+**Intentionally stopped sonar Container to check Aagentic 
+**
+
+<img width="3360" height="1866" alt="image" src="https://github.com/user-attachments/assets/fff3d77f-a59b-428e-8bf3-22c916c5050f" />
+
+Got Email
+
+<img width="3360" height="1346" alt="image" src="https://github.com/user-attachments/assets/dff714c0-9fd8-4894-adfc-4cd29659b860" />
+
