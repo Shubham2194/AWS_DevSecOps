@@ -56,6 +56,20 @@ Install Trivy on the Jenkins agent and make sure `trivy --version` works for the
 
 See [SonarQube setup](../Sonarqube/README.md), [OWASP Dependency-Check](../Owasp/README.md), and [Trivy](../Trivy/README.md) for tool-specific instructions.
 
+## Email an AI-assisted security summary
+
+The root pipeline writes Trivy results as JSON, then its `post { always { ... } }` block runs [`scripts/security_summary.py`](../scripts/security_summary.py). The script sends capped, structured Trivy and OWASP Dependency-Check findings to an OpenAI-compatible chat completions endpoint and writes `security-summary.txt`. If the AI request fails, it writes a fallback with scan totals. Jenkins archives the summary and emails it after the build, including when an earlier stage fails.
+
+Configure Jenkins before running the pipeline:
+
+1. Install the **Email Extension** plugin and configure SMTP under **Manage Jenkins → System → Extended E-mail Notification**. Set a sender address and verify the Jenkins controller can reach the SMTP server.
+2. Add a **Secret text** credential with ID `ai-api-key`. Store the API key there, never in the repository.
+3. Set the Jenkins controller/agent environment variable `SECURITY_EMAIL` to the recipient address (for example, a team mailbox). The pipeline uses this for the summary email.
+4. Confirm the Jenkins agent has Python 3 and network access to the configured AI endpoint. The pipeline defaults to `https://api.openai.com/v1/chat/completions` and model `gpt-4o-mini`; adjust `AI_API_URL` and `AI_MODEL` in the root `Jenkinsfile` for your provider/model.
+5. Run the Pipeline job and check the archived `security-summary.txt` plus the email delivery.
+
+Only selected finding fields are sent to the model, with a maximum of 150 findings. Review your provider's data handling terms before using this with private repositories. The generated summary is advisory; it does not change the build result or modify code.
+
 ## Create the Pipeline job
 
 1. Create a **Pipeline** job in Jenkins.

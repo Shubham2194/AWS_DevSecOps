@@ -9,6 +9,7 @@ With Docker available, start the Community Build container:
 ```bash
 docker run -d --name sonarqube-server \
   -p 9000:9000 \
+  -m 2g \
   -v sonarqube_data:/opt/sonarqube/data \
   -v sonarqube_extensions:/opt/sonarqube/extensions \
   sonarqube:lts-community
