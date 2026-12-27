@@ -3,6 +3,8 @@ pipeline {
 
     environment {
         SONAR_HOME = tool 'Sonar'
+        AI_API_URL = 'https://api.openai.com/v1/chat/completions'
+        AI_MODEL = 'gpt-4o-mini'
     }
 
     stages {
@@ -34,21 +36,41 @@ pipeline {
         stage('SonarQube quality gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: false
+                    script {
+                        def qualityGate = waitForQualityGate abortPipeline: false
+                        env.SONAR_QUALITY_GATE = qualityGate.status
+                    }
                 }
             }
         }
 
         stage('Trivy filesystem scan') {
             steps {
-                sh 'trivy fs --format table --output trivy-fs-report.txt .'
-                archiveArtifacts artifacts: 'trivy-fs-report.txt', fingerprint: true
+                sh 'trivy fs --format json --output trivy-fs-report.json .'
+                archiveArtifacts artifacts: 'trivy-fs-report.json', fingerprint: true
             }
         }
 
         stage('Deploy with Docker Compose') {
             steps {
                 sh 'docker compose up -d --build'
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                withCredentials([string(credentialsId: 'ai-api-key', variable: 'AI_API_KEY')]) {
+                    sh 'python3 scripts/security_summary.py'
+                }
+                archiveArtifacts artifacts: 'security-summary.txt', allowEmptyArchive: true
+                emailext(
+                    to: "${env.SECURITY_EMAIL ?: env.BUILD_USER_EMAIL ?: ''}",
+                    subject: "[${currentBuild.currentResult}] Security summary: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    body: '${FILE,path="security-summary.txt"}',
+                    attachLog: false
+                )
             }
         }
     }
