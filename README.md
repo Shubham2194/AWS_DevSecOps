@@ -4,7 +4,9 @@ An end-to-end DevSecOps proof of concept for a small Node.js API. It explores ho
 
 > 🎯 **Main POC demo:** Intentionally stop the SonarQube container, run the pipeline, and observe Jenkins handle the unavailable analysis service and send the post-build security email.
 
-**Current behavior:** The AI API call is commented out, so the email summary is currently rule-based from available Trivy and OWASP Dependency-Check reports. The AI request code is retained for re-enabling when API access is available. With SonarQube stopped, Jenkins may skip later scan stages; the `post { always { ... } }` block still creates and emails a report noting unavailable scan data.
+**Current behavior:** The AI API call is commented out because the OpenAI API account has no available API credits; ChatGPT access and API billing are separate. The email summary is currently rule-based from available Trivy and OWASP Dependency-Check reports. The project owner or Jenkins administrator can re-enable the retained AI call after arranging API access and adding the key as a Jenkins Secret Text credential. With SonarQube stopped, Jenkins may skip later scan stages; the `post { always { ... } }` block still creates and emails a report noting unavailable scan data.
+
+The intended AI extension is to summarize scanner findings and, on failed builds, explain a carefully selected and redacted tail of the Jenkins console log. **Raw console-log analysis is not implemented in the current version**; uncommenting the existing request alone only sends the scanner context. SMTP email delivery works independently of the AI call.
 
 This is a learning POC, not a production deployment. The API uses in-memory data, and deployment targets the Docker host available to the Jenkins agent.
 

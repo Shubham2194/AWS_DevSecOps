@@ -58,7 +58,7 @@ See [SonarQube setup](../Sonarqube/README.md), [OWASP Dependency-Check](../Owasp
 
 ## Email the security summary
 
-The root pipeline runs [`scripts/security_summary.py`](../scripts/security_summary.py) from `post { always { ... } }`. It creates a rule-based summary from available Trivy and OWASP Dependency-Check reports, archives `security-summary.txt`, and emails it after the build, including when an earlier stage fails. The AI request code is retained but commented out; the current pipeline does not need an AI API key or make a paid AI request.
+The root pipeline runs [`scripts/security_summary.py`](../scripts/security_summary.py) from `post { always { ... } }`. It creates a rule-based summary from available Trivy and OWASP Dependency-Check reports, archives `security-summary.txt`, and emails it after the build, including when an earlier stage fails. The AI request code is retained but commented out because this API account has no available credits. The current pipeline does not need an AI API key or make a paid AI request.
 
 Configure Jenkins before running the pipeline:
 
@@ -68,6 +68,12 @@ Configure Jenkins before running the pipeline:
 4. Run the Pipeline job and check the archived `security-summary.txt` plus the email delivery.
 
 The report includes severity totals and up to 40 findings. When SonarQube is unavailable, later scan stages may be skipped; the post-build email still runs and identifies reports that were not produced.
+
+### Re-enabling OpenAI analysis
+
+The project owner or a Jenkins administrator can re-enable the retained API request after confirming the OpenAI API project has usable API credits and adding its API key as a Jenkins **Secret text** credential named `ai-api-key`. Uncomment the AI settings and `withCredentials` binding in the root `Jenkinsfile`, then uncomment the `request_summary(context)` call in `scripts/security_summary.py`. Keep SMTP configured as above; the email step is independent and can deliver the rule-based report without OpenAI.
+
+The retained request currently receives scanner findings and build metadata. It does **not** currently receive the Jenkins console log. To get an AI explanation of a failed build, the pipeline must first provide a bounded, secret-redacted console-log excerpt to the request context. Do not send raw logs without reviewing them for credentials, tokens, or other sensitive data.
 
 ## Create the Pipeline job
 

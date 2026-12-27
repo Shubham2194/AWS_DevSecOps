@@ -1,13 +1,15 @@
 # Agentic AI security summary
 
-This POC explores an agentic AI security summary in Jenkins. The AI API request is currently commented out, so the active pipeline creates a deterministic summary from available Trivy and OWASP Dependency-Check findings and emails it. The AI request implementation remains in `scripts/security_summary.py` for re-enabling later.
+This POC explores an agentic AI security summary in Jenkins. The AI API request is currently commented out because the OpenAI API account has no available API credits. ChatGPT access and OpenAI API billing are separate. The active pipeline creates a deterministic summary from available Trivy and OWASP Dependency-Check findings and emails it through the configured SMTP server. The AI request implementation remains in `scripts/security_summary.py`.
 
 ## Jenkins setup
 
 1. Install **Email Extension** and configure SMTP in **Manage Jenkins → System**.
 2. Set `SECURITY_EMAIL` in the root `Jenkinsfile` to the recipient mailbox.
 
-The Jenkins agent needs Python 3. No AI API key or API billing is needed while the AI invocation remains commented out. To re-enable it, uncomment the AI settings and credentials binding in the root [`Jenkinsfile`](../Jenkinsfile), then uncomment the `request_summary(context)` call in [`scripts/security_summary.py`](../scripts/security_summary.py). Store the provider API key in Jenkins Credentials; do not commit it.
+The Jenkins agent needs Python 3. No AI API key or API billing is needed while the AI invocation remains commented out. The project owner or a Jenkins administrator can re-enable it after confirming API credits are available: add the key as a Jenkins **Secret text** credential with ID `ai-api-key`, uncomment the AI settings and credentials binding in the root [`Jenkinsfile`](../Jenkinsfile), then uncomment the `request_summary(context)` call in [`scripts/security_summary.py`](../scripts/security_summary.py). Never commit the API key.
+
+The retained OpenAI request currently summarizes scanner findings and build metadata. It does not yet analyze Jenkins console logs. For that, the pipeline must first pass a limited, secret-redacted excerpt of the failed build log into the request context. Once generated, the report can be emailed through the existing SMTP setup whether OpenAI is enabled or not.
 
 After setup, run the Jenkins pipeline. It archives `security-summary.txt` and sends the report using the configured SMTP server.
 
