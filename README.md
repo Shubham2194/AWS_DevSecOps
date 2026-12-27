@@ -1,21 +1,37 @@
-# AWS DevSecOps Backend Pipeline
+# AI-Driven DevSecOps Jenkins POC
 
-An end-to-end DevSecOps proof of concept for a small Node.js REST API. Jenkins runs source and dependency checks, evaluates the SonarQube quality gate, scans the workspace with Trivy, then deploys the backend with Docker Compose.
+An end-to-end DevSecOps proof of concept for a small Node.js API. It explores how Jenkins can combine security scanning, failure handling, and emailed summaries, with agentic AI as the next capability in the workflow.
 
-This repository demonstrates the pipeline workflow. It is not a production deployment: the API uses in-memory data, and the deployment target is the Docker host available to the Jenkins agent.
+> 🎯 **Main POC demo:** Intentionally stop the SonarQube container, run the pipeline, and observe Jenkins handle the unavailable analysis service and send the post-build security email.
+
+**Current behavior:** The AI API call is commented out, so the email summary is currently rule-based from available Trivy and OWASP Dependency-Check reports. The AI request code is retained for re-enabling when API access is available. With SonarQube stopped, Jenkins may skip later scan stages; the `post { always { ... } }` block still creates and emails a report noting unavailable scan data.
+
+This is a learning POC, not a production deployment. The API uses in-memory data, and deployment targets the Docker host available to the Jenkins agent.
+
+## SonarQube outage and email demo
+
+Stop the SonarQube container before running the Jenkins job to reproduce the failure scenario. The Jenkins `post { always { ... } }` action still runs the summary script and attempts to send the email, even when an earlier stage fails.
+
+![Jenkins run with SonarQube intentionally stopped](https://github.com/user-attachments/assets/fff3d77f-a59b-428e-8bf3-22c916c5050f)
+
+![Security summary email received after the run](https://github.com/user-attachments/assets/dff714c0-9fd8-4894-adfc-4cd29659b860)
 
 ## Pipeline overview
 
 ```text
 Git checkout
     ↓
-SonarQube code analysis → quality gate
+SonarQube code analysis
     ↓
 OWASP Dependency-Check (third-party packages)
+    ↓
+SonarQube quality gate
     ↓
 Trivy filesystem scan
     ↓
 Docker Compose build and deploy
+    ↓
+Post-build security summary and email (runs after success or failure)
 ```
 
 The pipeline is defined in [`Jenkinsfile`](Jenkinsfile). The backend service and image build are defined by [`docker-compose.yml`](docker-compose.yml) and [`backend/Dockerfile`](backend/Dockerfile).
@@ -48,6 +64,8 @@ These screenshots from the original setup show the Jenkins job, analysis, and de
 | `docker-compose.yml` | Local and pipeline deployment of the backend on port 3000 |
 | `Jenkinsfile` | Main Jenkins pipeline: SonarQube, OWASP Dependency-Check, Trivy, deploy |
 | `Jenkins/` | Jenkins installation notes, a custom image example, and a build-only pipeline example |
+| `scripts/security_summary.py` | Parses scanner reports and creates the emailed summary; the AI API invocation is currently commented out |
+| `agentic AI/README.md` | Email setup and notes for the retained AI integration |
 | `Sonarqube/README.md` | SonarQube setup and Jenkins integration |
 | `Owasp/README.md` | OWASP Dependency-Check setup |
 | `Trivy/README.md` | Trivy installation and scan commands |
@@ -59,6 +77,8 @@ These screenshots from the original setup show the Jenkins job, analysis, and de
 - Jenkins with a Linux agent that can run Docker commands
 - SonarQube, with a project token and a webhook to Jenkins
 - Jenkins plugins: Pipeline, SonarQube Scanner, and OWASP Dependency-Check
+- Jenkins Email Extension plugin, configured SMTP, and `SECURITY_EMAIL` recipient
+- Python 3 on the Jenkins agent for the summary script
 - Trivy installed on the Jenkins agent
 
 The main Jenkinsfile expects a Jenkins SonarQube server named `Sonar`, a Sonar scanner tool named `Sonar`, and a Dependency-Check installation named `dc`. Configure these under **Manage Jenkins → System/Tools**. Add the Sonar token through Jenkins credentials; do not put tokens in this repository.
@@ -106,7 +126,7 @@ The quality gate is currently configured with `abortPipeline: false`, so Jenkins
 
 ## Current scope and next step
 
-The pipeline scans and deploys the backend. It does not automatically remediate findings yet. The planned next phase is to integrate an agentic AI workflow that can explain findings, propose code changes, and eventually open reviewable fixes with appropriate validation and human approval.
+The pipeline scans and deploys the backend and emails a deterministic summary from available scan reports. The AI API request code is retained but commented out; no API key or API billing is needed for the current report. The next step is to re-enable the AI summary call and then evolve it toward reviewed remediation proposals.
 
 ## Tool guides
 
@@ -114,15 +134,6 @@ The pipeline scans and deploys the backend. It does not automatically remediate 
 - [SonarQube](Sonarqube/README.md)
 - [OWASP Dependency-Check](Owasp/README.md)
 - [Trivy](Trivy/README.md)
+- [Agentic AI and email summary](agentic%20AI/README.md)
 - [LinkedIn post draft](LINKEDIN_POST.md)
-
-
-**Intentionally stopped sonar Container to check Aagentic 
-**
-
-<img width="3360" height="1866" alt="image" src="https://github.com/user-attachments/assets/fff3d77f-a59b-428e-8bf3-22c916c5050f" />
-
-Got Email
-
-<img width="3360" height="1346" alt="image" src="https://github.com/user-attachments/assets/dff714c0-9fd8-4894-adfc-4cd29659b860" />
 
