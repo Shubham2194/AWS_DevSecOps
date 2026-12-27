@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Summarize Jenkins security scan reports with an OpenAI-compatible API."""
+"""Create a deterministic Jenkins security summary from scanner reports."""
 
 import json
 import os
-import sys
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -60,6 +59,7 @@ def dependency_findings(path):
 
 
 def request_summary(context):
+    """Agentic summary implementation, retained for later re-enabling."""
     api_key = os.environ.get("AI_API_KEY")
     if not api_key:
         raise RuntimeError("AI_API_KEY is not configured")
@@ -90,29 +90,61 @@ def request_summary(context):
 def main():
     trivy, trivy_note = trivy_findings("trivy-fs-report.json")
     dependency, dependency_note = dependency_findings("dependency-check-report.xml")
-    # Bound prompt size; prioritize higher-severity results before sending data to the model.
     priority = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-    findings = sorted(trivy + dependency, key=lambda x: priority.get(x["severity"], 4))[:150]
-    context = {
-        "build": os.environ.get("BUILD_TAG", "local"),
-        "sonarqube_quality_gate": os.environ.get("SONAR_QUALITY_GATE", "not available"),
-        "scan_notes": [trivy_note, dependency_note],
-        "total_findings_parsed": len(trivy) + len(dependency),
-        "findings_sent_to_model": findings,
-    }
-    try:
-        summary = request_summary(context)
-        heading = "AI assisted security summary"
-    except (RuntimeError, urllib.error.URLError, urllib.error.HTTPError, KeyError, ValueError) as error:
-        summary = (
-            "AI summary unavailable: " + str(error) + "\n\n"
-            "Deterministic report totals: " + trivy_note + "; " + dependency_note + "\n"
-            "Review the archived scanner reports for details."
-        )
-        heading = "Security summary (fallback)"
-        print(f"AI summary step issue: {error}", file=sys.stderr)
+    findings = sorted(trivy + dependency, key=lambda x: priority.get(x["severity"], 4))
+    counts = {severity: sum(1 for item in findings if item["severity"] == severity)
+              for severity in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")}
+
+    # Agentic AI invocation is intentionally disabled to avoid paid API calls.
+    # To re-enable it, build the context below and call request_summary(context) instead
+    # of the deterministic report construction that follows.
+    # context = {
+    #     "build": os.environ.get("BUILD_TAG", "local"),
+    #     "sonarqube_quality_gate": os.environ.get("SONAR_QUALITY_GATE", "not available"),
+    #     "scan_notes": [trivy_note, dependency_note],
+    #     "findings": findings[:150],
+    # }
+    # summary = request_summary(context)
+
+    # This rule-based report replaces the API call, so no AI key or paid API usage is needed.
+    lines = [
+        "Deterministic security summary (AI API disabled)",
+        f"Build: {os.environ.get('BUILD_TAG', 'local')}",
+        f"SonarQube quality gate: {os.environ.get('SONAR_QUALITY_GATE', 'not available')}",
+        f"Total findings: {len(findings)}",
+        "Severity totals: " + ", ".join(f"{key}: {value}" for key, value in counts.items()),
+        "",
+        trivy_note,
+        dependency_note,
+        "",
+    ]
+    if findings:
+        lines.append("Findings (highest severity first):")
+        # Keep email readable while preserving full scanner reports as archived artifacts.
+        for item in findings[:40]:
+            detail = (
+                f"- [{item['severity']}] {item['scanner']}: {item['id']} — "
+                f"{item['package']} ({item['target']})"
+            )
+            if item.get("installed"):
+                detail += f"; installed: {item['installed']}"
+            if item.get("fixed"):
+                detail += f"; fixed in: {item['fixed']}"
+            if item.get("title"):
+                detail += f"; {item['title'].replace(chr(10), ' ')[:180]}"
+            lines.append(detail)
+        if len(findings) > 40:
+            lines.append(f"... {len(findings) - 40} more findings are in the archived scanner reports.")
+        lines.extend([
+            "",
+            "Next step: review CRITICAL and HIGH findings first; apply an available fixed version "
+            "where appropriate and rerun the pipeline.",
+        ])
+    else:
+        lines.append("No vulnerabilities were parsed from the available reports. Check the scan notes above.")
+
     with open("security-summary.txt", "w", encoding="utf-8") as output:
-        output.write(f"{heading}\nBuild: {context['build']}\n\n{summary}\n")
+        output.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

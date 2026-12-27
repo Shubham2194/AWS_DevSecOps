@@ -3,9 +3,10 @@ pipeline {
 
     environment {
         SONAR_HOME = tool 'Sonar'
-        AI_API_URL = 'https://api.openai.com/v1/chat/completions'
-        AI_MODEL = 'gpt-4o-mini'
         SECURITY_EMAIL = 'shubham.shastri1994@gmail.com'
+        // Agentic AI settings retained for when the API call is re-enabled.
+        // AI_API_URL = 'https://api.openai.com/v1/chat/completions'
+        // AI_MODEL = 'gpt-4o-mini'
     }
 
     stages {
@@ -62,9 +63,11 @@ pipeline {
     post {
         always {
             script {
-                withCredentials([string(credentialsId: 'ai-api-key', variable: 'AI_API_KEY')]) {
-                    sh 'python3 scripts/security_summary.py'
-                }
+                // Rule-based report; no AI API credential or paid API request is needed.
+                // Retained commented binding for re-enabling the AI summary later:
+                // withCredentials([string(credentialsId: 'ai-api-key', variable: 'AI_API_KEY')]) {
+                sh 'python3 scripts/security_summary.py'
+                // }
                 archiveArtifacts artifacts: 'security-summary.txt', allowEmptyArchive: true
                 emailext(
                     to: "${env.SECURITY_EMAIL ?: env.BUILD_USER_EMAIL ?: ''}",
