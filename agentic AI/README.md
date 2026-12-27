@@ -21,3 +21,17 @@ SMTP Port	587
 Default user e-mail suffix	Leave blank
 
 Open Advanced under SMTP server and enable authentication. Use your full Gmail address as the username and a Google App Password as the password. Then enable TLS/STARTTLS if that option appears.
+
+Creating app password , enable 2 step verification
+```
+https://myaccount.google.com/apppasswords
+```
+
+<img width="3360" height="1518" alt="image" src="https://github.com/user-attachments/assets/148b9372-7ef8-459c-9b5f-8cbc65a78202" />
+
+
+<img width="2936" height="974" alt="image" src="https://github.com/user-attachments/assets/a64c3b38-e0ec-4669-93d8-c4053aeb29b5" />
+
+now add this as secret in jenkins , Use your full Gmail address as the username and a Google App Password as the password
+
+<img width="3338" height="1286" alt="image" src="https://github.com/user-attachments/assets/5e2b8326-b0be-4b63-ae07-12a4e55485b9" />
