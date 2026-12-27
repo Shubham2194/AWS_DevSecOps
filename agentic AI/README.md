@@ -22,7 +22,8 @@ Default user e-mail suffix	Leave blank
 
 Open Advanced under SMTP server and enable authentication. Use your full Gmail address as the username and a Google App Password as the password. Then enable TLS/STARTTLS if that option appears.
 
-Creating app password , enable 2 step verification
+**Creating app password , enable 2 step verification
+**
 ```
 https://myaccount.google.com/apppasswords
 ```
@@ -35,3 +36,22 @@ https://myaccount.google.com/apppasswords
 now add this as secret in jenkins , Use your full Gmail address as the username and a Google App Password as the password
 
 <img width="3338" height="1286" alt="image" src="https://github.com/user-attachments/assets/5e2b8326-b0be-4b63-ae07-12a4e55485b9" />
+
+
+**Now lets create Open AI api-key 
+**
+
+go to https://platform.openai.com/api-keys
+
+<img width="3354" height="1588" alt="image" src="https://github.com/user-attachments/assets/682f92c6-00ea-4088-9435-560262323f95" />
+
+
+<img width="3336" height="546" alt="image" src="https://github.com/user-attachments/assets/2c832642-da81-4c5a-9168-d094a85aa712" />
+
+Now go to Manage Jenkins > credentials  > Add a Secret text credential with ID ai-api-key
+
+
+<img width="3330" height="1426" alt="image" src="https://github.com/user-attachments/assets/dc9537ac-b25a-42a9-b4ca-8e35b7901a86" />
+
+
+
