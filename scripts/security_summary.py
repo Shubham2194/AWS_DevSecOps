@@ -5,6 +5,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 
@@ -77,13 +78,20 @@ def request_summary(context):
             {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
         ],
     }
+    ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
     req = urllib.request.Request(
-        os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat"),
+        ollama_url,
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=180) as response:
+    # Local Ollama must be reached directly even if Jenkins has proxy variables set.
+    if urlsplit(ollama_url).hostname in {"localhost", "127.0.0.1", "::1"}:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        response_context = opener.open(req, timeout=180)
+    else:
+        response_context = urllib.request.urlopen(req, timeout=180)
+    with response_context as response:
         result = json.loads(response.read().decode())
     return result["message"]["content"].strip()
 
@@ -146,7 +154,7 @@ def main():
         except urllib.error.URLError as error:
             ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
             lines.append(
-                f"Ollama analysis unavailable: Jenkins could not connect to {ollama_url}. "
+                f"Ollama analysis unavailable: Jenkins could not connect directly to {ollama_url}. "
                 "Check that Ollama is running and that this address is reachable from the Jenkins agent. "
                 f"Details: {error.reason}"
             )
