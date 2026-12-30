@@ -54,5 +54,23 @@ Now go to Manage Jenkins > credentials  > Add a Secret text credential with ID a
 
 <img width="3330" height="1426" alt="image" src="https://github.com/user-attachments/assets/dc9537ac-b25a-42a9-b4ca-8e35b7901a86" />
 
+# Local Ollama run
+
+```
+ollama serve
+```
+<img width="2376" height="576" alt="image" src="https://github.com/user-attachments/assets/9ae3befd-87e2-48e2-8ab2-1e501faf3ca1" />
+
+
+<img width="3360" height="612" alt="image" src="https://github.com/user-attachments/assets/c3c97de9-b768-4958-a883-bee2fcc20b6e" />
+
+
+```
+ollama pull llama3.2
+```
+
+<img width="2378" height="630" alt="image" src="https://github.com/user-attachments/assets/72fb2e55-1c2e-400b-b8f9-4032c22f3ff1" />
+
+
 
 
