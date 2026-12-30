@@ -99,6 +99,7 @@ def main():
     lines = [
         "Security summary",
         f"Build: {os.environ.get('BUILD_TAG', 'local')}",
+        f"Jenkins node: {os.environ.get('NODE_NAME', 'not available')}",
         f"SonarQube quality gate: {os.environ.get('SONAR_QUALITY_GATE', 'not available')}",
         f"Total findings: {len(findings)}",
         "Severity totals: " + ", ".join(f"{key}: {value}" for key, value in counts.items()),

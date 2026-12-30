@@ -71,7 +71,7 @@ The report includes severity totals and up to 40 findings. When SonarQube is una
 
 ### Ollama connectivity
 
-The root `Jenkinsfile` enables Ollama with `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://127.0.0.1:11434/api/chat`. Jenkins runs directly from the WAR on the Mac, and the Ollama log shows it listening on `127.0.0.1:11434`. Keep the Ollama app or `ollama serve` running while the build executes. Docker commands in the deploy stage use Colima, but the Jenkins WAR process itself is not in that Docker network. For a remote Jenkins agent, set `OLLAMA_URL` to an address reachable from that agent. The email identifies connection failures and keeps the rule-based summary. Only scanner findings and build metadata are sent; Jenkins console logs are not included.
+The root `Jenkinsfile` enables Ollama with `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://127.0.0.1:11434/api/chat`. Jenkins runs directly from the WAR on the Mac, and the Ollama log shows it listening on `127.0.0.1:11434`. Keep the Ollama app or `ollama serve` running while the build executes. The non-blocking **Check Ollama connectivity** stage logs the Jenkins node name and whether that node can reach Ollama. Docker commands in the deploy stage use Colima, but the Jenkins WAR process itself is not in that Docker network. For a remote Jenkins agent, set `OLLAMA_URL` to an address reachable from that agent. The email identifies connection failures and includes the Jenkins node name. Only scanner findings and build metadata are sent; Jenkins console logs are not included.
 
 ## Create the Pipeline job
 

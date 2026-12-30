@@ -17,6 +17,24 @@ pipeline {
             }
         }
 
+        stage('Check Ollama connectivity') {
+            steps {
+                script {
+                    def ollamaTagsUrl = env.OLLAMA_URL.replace('/api/chat', '/api/tags')
+                    echo "Checking Ollama from Jenkins node: ${env.NODE_NAME}"
+                    def ollamaStatus = sh(
+                        script: "curl --fail --silent --show-error --max-time 3 '${ollamaTagsUrl}' >/dev/null",
+                        returnStatus: true
+                    )
+                    if (ollamaStatus == 0) {
+                        echo "Ollama is reachable from Jenkins node ${env.NODE_NAME}."
+                    } else {
+                        echo "Ollama is not reachable from Jenkins node ${env.NODE_NAME}; the security summary will show the connection failure."
+                    }
+                }
+            }
+        }
+
         stage('SonarQube analysis') {
             steps {
                 withSonarQubeEnv('Sonar') {
