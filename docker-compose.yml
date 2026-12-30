@@ -1,6 +1,7 @@
 version: "3.7"
 services:
   backend:
+    image: devsecops-backend:${IMAGE_TAG:-latest}
     build:
       context: ./backend
       dockerfile: Dockerfile

@@ -55,7 +55,51 @@ pipeline {
 
         stage('Deploy with Docker Compose') {
             steps {
-                sh 'docker compose up -d --build'
+                script {
+                    def deployTag = "build-${env.BUILD_NUMBER}"
+                    def rollbackTag = "rollback-${env.BUILD_NUMBER}"
+                    withEnv(["IMAGE_TAG=${deployTag}", "ROLLBACK_TAG=${rollbackTag}"]) {
+                        sh '''#!/bin/sh
+                            set -eu
+                            image='devsecops-backend'
+                            previous_image=$(docker compose ps -q backend | xargs -r docker inspect --format='{{.Image}}' 2>/dev/null || true)
+
+                            docker compose build backend
+                            docker compose up -d --no-build backend
+
+                            healthy=0
+                            for attempt in $(seq 1 30); do
+                                if curl --fail --silent http://127.0.0.1:3000/api/tasks >/dev/null; then
+                                    healthy=1
+                                    break
+                                fi
+                                sleep 2
+                            done
+
+                            if [ "$healthy" -eq 1 ]; then
+                                echo "Deployment healthy with ${image}:${IMAGE_TAG}"
+                                exit 0
+                            fi
+
+                            echo 'Deployment health check failed; rolling back.' >&2
+                            if [ -n "$previous_image" ]; then
+                                docker tag "$previous_image" "${image}:${ROLLBACK_TAG}"
+                                IMAGE_TAG="$ROLLBACK_TAG" docker compose up -d --no-build backend
+                                for attempt in $(seq 1 15); do
+                                    if curl --fail --silent http://127.0.0.1:3000/api/tasks >/dev/null; then
+                                        echo 'Previous image restored and healthy.'
+                                        exit 1
+                                    fi
+                                    sleep 2
+                                done
+                                echo 'Rollback image did not become healthy.' >&2
+                            else
+                                echo 'No previous container image was available to restore.' >&2
+                            fi
+                            exit 1
+                        '''
+                    }
+                }
             }
         }
     }

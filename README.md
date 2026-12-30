@@ -33,6 +33,8 @@ Trivy filesystem scan
     ↓
 Docker Compose build and deploy
     ↓
+HTTP health check with rollback to the prior image tag on failure
+    ↓
 Post-build security summary and email (runs after success or failure)
 ```
 
@@ -117,6 +119,8 @@ docker compose down
 6. Run the job and review the Jenkins console, SonarQube project, and generated Dependency-Check and Trivy reports.
 
 The quality gate is currently configured with `abortPipeline: false`, so Jenkins records the gate result but does not stop deployment when the gate fails. Change this setting if you want the gate to block deployment.
+
+The Docker Compose deployment tags each build as `build-<Jenkins build number>`, then checks `GET /api/tasks` for up to 60 seconds. If that check fails and a prior backend container exists, Jenkins restores its image and fails the build so the deployment issue remains visible. The Jenkins agent needs `curl`, Docker access, and permission to inspect and tag images. This rollback covers application health-check failures after Compose starts the new container.
 
 ## API endpoints
 
