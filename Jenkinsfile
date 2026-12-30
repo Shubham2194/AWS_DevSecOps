@@ -6,7 +6,7 @@ pipeline {
         SECURITY_EMAIL = 'shubham.shastri1994@gmail.com'
         SUMMARY_PROVIDER = 'ollama'
         OLLAMA_MODEL = 'llama3.2'
-        OLLAMA_URL = 'http://localhost:11434/api/chat'
+        OLLAMA_URL = 'http://127.0.0.1:11434/api/chat'
     }
 
     stages {
