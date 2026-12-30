@@ -4,9 +4,9 @@ pipeline {
     environment {
         SONAR_HOME = tool 'Sonar'
         SECURITY_EMAIL = 'shubham.shastri1994@gmail.com'
-        // Agentic AI settings retained for when the API call is re-enabled.
-        // AI_API_URL = 'https://api.openai.com/v1/chat/completions'
-        // AI_MODEL = 'gpt-4o-mini'
+        SUMMARY_PROVIDER = 'ollama'
+        OLLAMA_MODEL = 'llama3.2'
+        OLLAMA_URL = 'http://localhost:11434/api/chat'
     }
 
     stages {
@@ -107,11 +107,7 @@ pipeline {
     post {
         always {
             script {
-                // Rule-based report; no AI API credential or paid API request is needed.
-                // Retained commented binding for re-enabling the AI summary later:
-                // withCredentials([string(credentialsId: 'ai-api-key', variable: 'AI_API_KEY')]) {
                 sh 'python3 scripts/security_summary.py'
-                // }
                 archiveArtifacts artifacts: 'security-summary.txt', allowEmptyArchive: true
                 emailext(
                     to: "${env.SECURITY_EMAIL ?: env.BUILD_USER_EMAIL ?: ''}",

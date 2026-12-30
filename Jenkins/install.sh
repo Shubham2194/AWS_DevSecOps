@@ -44,4 +44,6 @@ mkdir -p ~/jenkins-server && cd ~/jenkins-server
 curl -fL https://get.jenkins.io/war-stable/latest/jenkins.war -o jenkins.war
 
 ls -lh jenkins.war
-java -jar jenkins.war --httpPort=8080
+nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 < /dev/null &
+echo $! > jenkins.pid
+echo "Jenkins is starting in the background. Log: $HOME/jenkins-server/jenkins.log"

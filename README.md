@@ -4,9 +4,9 @@ An end-to-end DevSecOps proof of concept for a small Node.js API. It explores ho
 
 > 🎯 **Main POC demo:** Intentionally stop the SonarQube container, run the pipeline, and observe Jenkins handle the unavailable analysis service and send the post-build security email.
 
-**Current behavior:** The AI API call is commented out because the OpenAI API account has no available API credits; ChatGPT access and API billing are separate. The email summary is currently rule-based from available Trivy and OWASP Dependency-Check reports. The project owner or Jenkins administrator can re-enable the retained AI call after arranging API access and adding the key as a Jenkins Secret Text credential. With SonarQube stopped, Jenkins may skip later scan stages; the `post { always { ... } }` block still creates and emails a report noting unavailable scan data.
+**Current behavior:** Jenkins creates a rule-based report from available Trivy and OWASP Dependency-Check results, then adds an advisory analysis from local Ollama using llama3.2. No paid model API key is required. If Ollama is unavailable, the rule-based report is still created and emailed. With SonarQube stopped, Jenkins may skip later scan stages; the post always block still creates and emails a report noting unavailable scan data.
 
-The intended AI extension is to summarize scanner findings and, on failed builds, explain a carefully selected and redacted tail of the Jenkins console log. **Raw console-log analysis is not implemented in the current version**; uncommenting the existing request alone only sends the scanner context. SMTP email delivery works independently of the AI call.
+The Ollama request receives scanner findings and build metadata, not Jenkins console logs. Its output is advisory; SMTP email delivery and the rule-based report continue if Ollama is unavailable.
 
 This is a learning POC, not a production deployment. The API uses in-memory data, and deployment targets the Docker host available to the Jenkins agent.
 
@@ -68,7 +68,7 @@ These screenshots from the original setup show the Jenkins job, analysis, and de
 | `docker-compose.yml` | Local and pipeline deployment of the backend on port 3000 |
 | `Jenkinsfile` | Main Jenkins pipeline: SonarQube, OWASP Dependency-Check, Trivy, deploy |
 | `Jenkins/` | Jenkins installation notes, a custom image example, and a build-only pipeline example |
-| `scripts/security_summary.py` | Parses scanner reports and creates the emailed summary; the AI API invocation is currently commented out |
+| `scripts/security_summary.py` | Parses scanner reports and optionally adds an advisory summary from local Ollama |
 | `agentic AI/README.md` | Email setup and notes for the retained AI integration |
 | `Sonarqube/README.md` | SonarQube setup and Jenkins integration |
 | `Owasp/README.md` | OWASP Dependency-Check setup |
@@ -83,6 +83,7 @@ These screenshots from the original setup show the Jenkins job, analysis, and de
 - Jenkins plugins: Pipeline, SonarQube Scanner, and OWASP Dependency-Check
 - Jenkins Email Extension plugin, configured SMTP, and `SECURITY_EMAIL` recipient
 - Python 3 on the Jenkins agent for the summary script
+- Ollama with the `llama3.2` model reachable from the Jenkins agent (optional; the rule-based summary remains available)
 - Trivy installed on the Jenkins agent
 
 The main Jenkinsfile expects a Jenkins SonarQube server named `Sonar`, a Sonar scanner tool named `Sonar`, and a Dependency-Check installation named `dc`. Configure these under **Manage Jenkins → System/Tools**. Add the Sonar token through Jenkins credentials; do not put tokens in this repository.
@@ -132,7 +133,7 @@ The Docker Compose deployment tags each build as `build-<Jenkins build number>`,
 
 ## Current scope and next step
 
-The pipeline scans and deploys the backend and emails a deterministic summary from available scan reports. The AI API request code is retained but commented out; no API key or API billing is needed for the current report. The next step is to re-enable the AI summary call and then evolve it toward reviewed remediation proposals.
+The pipeline scans and deploys the backend, then emails a rule-based summary with optional local Ollama analysis. The model output is advisory; scanner findings remain the source data and the report does not approve deployment or apply fixes.
 
 ## Tool guides
 

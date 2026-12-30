@@ -58,22 +58,20 @@ See [SonarQube setup](../Sonarqube/README.md), [OWASP Dependency-Check](../Owasp
 
 ## Email the security summary
 
-The root pipeline runs [`scripts/security_summary.py`](../scripts/security_summary.py) from `post { always { ... } }`. It creates a rule-based summary from available Trivy and OWASP Dependency-Check reports, archives `security-summary.txt`, and emails it after the build, including when an earlier stage fails. The AI request code is retained but commented out because this API account has no available credits. The current pipeline does not need an AI API key or make a paid AI request.
+The root pipeline runs [`scripts/security_summary.py`](../scripts/security_summary.py) from `post { always { ... } }`. It creates a rule-based summary from available Trivy and OWASP Dependency-Check reports, optionally adds an advisory analysis from local Ollama, archives `security-summary.txt`, and emails it after the build, including when an earlier stage fails. No paid AI API key is needed. If Ollama is unavailable, the rule-based report is still generated.
 
 Configure Jenkins before running the pipeline:
 
 1. Install the **Email Extension** plugin and configure SMTP under **Manage Jenkins → System → Extended E-mail Notification**. Set a sender address and verify the Jenkins controller can reach the SMTP server.
 2. Set `SECURITY_EMAIL` in the root `Jenkinsfile` to the recipient mailbox.
-3. Confirm the Jenkins agent has Python 3.
+3. Confirm the Jenkins agent has Python 3. To use Ollama, make sure the agent can reach `http://localhost:11434/api/chat` and that the `llama3.2` model is pulled where Ollama runs.
 4. Run the Pipeline job and check the archived `security-summary.txt` plus the email delivery.
 
 The report includes severity totals and up to 40 findings. When SonarQube is unavailable, later scan stages may be skipped; the post-build email still runs and identifies reports that were not produced.
 
-### Re-enabling OpenAI analysis
+### Ollama connectivity
 
-The project owner or a Jenkins administrator can re-enable the retained API request after confirming the OpenAI API project has usable API credits and adding its API key as a Jenkins **Secret text** credential named `ai-api-key`. Uncomment the AI settings and `withCredentials` binding in the root `Jenkinsfile`, then uncomment the `request_summary(context)` call in `scripts/security_summary.py`. Keep SMTP configured as above; the email step is independent and can deliver the rule-based report without OpenAI.
-
-The retained request currently receives scanner findings and build metadata. It does **not** currently receive the Jenkins console log. To get an AI explanation of a failed build, the pipeline must first provide a bounded, secret-redacted console-log excerpt to the request context. Do not send raw logs without reviewing them for credentials, tokens, or other sensitive data.
+The root `Jenkinsfile` enables Ollama with `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://localhost:11434/api/chat`. If Jenkins runs in a container on macOS, `localhost` points inside the Jenkins container; use `http://host.docker.internal:11434/api/chat` instead. For a remote Jenkins agent, set `OLLAMA_URL` to an address reachable from that agent. The rule-based summary is retained if the Ollama request fails. Only scanner findings and build metadata are sent; Jenkins console logs are not included.
 
 ## Create the Pipeline job
 
@@ -92,8 +90,11 @@ The WAR method is useful for local experimentation. Install Java 21, then:
 mkdir -p ~/jenkins-server
 cd ~/jenkins-server
 curl -fL https://get.jenkins.io/war-stable/latest/jenkins.war -o jenkins.war
-java -jar jenkins.war --httpPort=8080
+nohup java -jar jenkins.war --httpPort=8080 > jenkins.log 2>&1 < /dev/null &
+echo $! > jenkins.pid
 ```
+
+Jenkins keeps running after the terminal closes. Open `http://localhost:8080`. Follow the startup log with `tail -f ~/jenkins-server/jenkins.log`; stop this WAR process with `kill "$(cat ~/jenkins-server/jenkins.pid)"`. The PID file belongs to this launch, so check the log if Jenkins failed to start or port 8080 was already in use.
 
 For Jenkins to deploy through Docker, the process running the agent still needs access to a Docker CLI, Compose plugin, and daemon. A local WAR server by itself does not configure those.
 
