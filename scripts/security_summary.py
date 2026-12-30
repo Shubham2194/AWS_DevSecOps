@@ -15,7 +15,7 @@ def trivy_findings(path):
         with open(path, encoding="utf-8") as report:
             data = json.load(report)
         findings = []
-        counts = {}
+        counts = {severity: 0 for severity in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")}
         for result in data.get("Results", []):
             for item in result.get("Vulnerabilities") or []:
                 severity = item.get("Severity", "UNKNOWN").upper()
@@ -29,7 +29,9 @@ def trivy_findings(path):
                     "fixed": item.get("FixedVersion", ""),
                     "title": item.get("Title", "")[:240],
                 })
-        return findings, f"Trivy vulnerability counts: {json.dumps(counts, sort_keys=True)}"
+        note = ("Trivy report parsed; no vulnerabilities found." if not findings else
+                f"Trivy vulnerability counts: {json.dumps(counts, sort_keys=True)}")
+        return findings, note
     except (OSError, ValueError) as error:
         return [], f"Could not read Trivy report: {error}"
 
@@ -40,7 +42,7 @@ def dependency_findings(path):
     try:
         root = ET.parse(path).getroot()
         findings = []
-        counts = {}
+        counts = {severity: 0 for severity in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")}
         for dependency in root.findall(".//dependency"):
             file_name = dependency.findtext("fileName", "unknown")
             for vuln in dependency.findall(".//vulnerability"):
@@ -53,7 +55,9 @@ def dependency_findings(path):
                     "package": dependency.findtext("packages/package/id", "unknown"),
                     "title": (vuln.findtext("description", "") or "")[:240],
                 })
-        return findings, f"OWASP Dependency-Check vulnerability counts: {json.dumps(counts, sort_keys=True)}"
+        note = ("OWASP Dependency-Check report parsed; no vulnerabilities found." if not findings else
+                f"OWASP Dependency-Check vulnerability counts: {json.dumps(counts, sort_keys=True)}")
+        return findings, note
     except (OSError, ET.ParseError) as error:
         return [], f"Could not read Dependency-Check report: {error}"
 
@@ -138,6 +142,13 @@ def main():
         lines.extend(["", "Local Ollama analysis (advisory):"])
         try:
             lines.append(request_summary(context))
+        except urllib.error.URLError as error:
+            ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
+            lines.append(
+                f"Ollama analysis unavailable: Jenkins could not connect to {ollama_url}. "
+                "Check that Ollama is running and that this address is reachable from the Jenkins agent. "
+                f"Details: {error.reason}"
+            )
         except (OSError, ValueError, KeyError, TimeoutError) as error:
             lines.append(f"Ollama analysis unavailable; rule-based summary is shown above. ({error})")
 

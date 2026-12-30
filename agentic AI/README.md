@@ -47,7 +47,7 @@ The model download is about 2 GB. No Claude or OpenAI API key is needed for loca
 1. Install **Email Extension** and configure SMTP in **Manage Jenkins → System**.
 2. Set `SECURITY_EMAIL` in the root `Jenkinsfile` to the recipient mailbox.
 
-The Jenkins agent needs Python 3 and network access to the Ollama API. The root [`Jenkinsfile`](../Jenkinsfile) sets `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://localhost:11434/api/chat`. Keep Ollama running on the machine reachable by the agent. If Jenkins runs in a container on macOS, set the URL to `http://host.docker.internal:11434/api/chat`; if Jenkins is remote, use an Ollama host address reachable from that agent.
+The Jenkins agent needs Python 3 and network access to the Ollama API. The root [`Jenkinsfile`](../Jenkinsfile) sets `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://localhost:11434/api/chat`. Check the API from the Jenkins agent environment with `curl http://localhost:11434/api/tags`. If Jenkins runs directly on the same Mac as Ollama, keep `localhost` and make sure the Ollama app is running. If Jenkins runs in a macOS Docker container, use `http://host.docker.internal:11434/api/chat` and configure Ollama to accept connections from Docker. If Jenkins is remote, use an Ollama host address reachable from that agent.
 
 The model receives scanner findings and build metadata, not Jenkins console logs. Its output is advisory and does not approve deployment or apply fixes. The deterministic findings remain in the report if Ollama cannot be reached. The report is emailed through the existing SMTP setup.
 

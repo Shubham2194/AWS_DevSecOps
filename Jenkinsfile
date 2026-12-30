@@ -12,6 +12,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
+                deleteDir()
                 git url: 'https://github.com/Shubham2194/AWS_DevSecOps.git', branch: 'main'
             }
         }

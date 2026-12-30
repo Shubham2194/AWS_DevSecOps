@@ -71,7 +71,15 @@ The report includes severity totals and up to 40 findings. When SonarQube is una
 
 ### Ollama connectivity
 
-The root `Jenkinsfile` enables Ollama with `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://localhost:11434/api/chat`. If Jenkins runs in a container on macOS, `localhost` points inside the Jenkins container; use `http://host.docker.internal:11434/api/chat` instead. For a remote Jenkins agent, set `OLLAMA_URL` to an address reachable from that agent. The rule-based summary is retained if the Ollama request fails. Only scanner findings and build metadata are sent; Jenkins console logs are not included.
+The root `Jenkinsfile` enables Ollama with `SUMMARY_PROVIDER=ollama`, `OLLAMA_MODEL=llama3.2`, and `OLLAMA_URL=http://localhost:11434/api/chat`. Test `curl http://localhost:11434/api/tags` from the Jenkins agent environment. If Jenkins runs directly on the same Mac as Ollama, `localhost` should work while the Ollama app or service is running. If Jenkins runs in a Docker container on macOS, `localhost` points inside Jenkins; use `http://host.docker.internal:11434/api/chat` in the Jenkinsfile and configure Ollama to listen on an address reachable from Docker. For a remote Jenkins agent, set `OLLAMA_URL` to an address reachable from that agent. The email now identifies connection failures and keeps the rule-based summary. Only scanner findings and build metadata are sent; Jenkins console logs are not included.
+
+When Jenkins is in a macOS Docker container and Ollama needs to accept host-network connections, set `OLLAMA_HOST` before starting the Ollama app, then restart the app:
+
+```bash
+launchctl setenv OLLAMA_HOST "0.0.0.0:11434"
+```
+
+Use this only for a local Docker setup and do not expose the Ollama port to untrusted networks.
 
 ## Create the Pipeline job
 
