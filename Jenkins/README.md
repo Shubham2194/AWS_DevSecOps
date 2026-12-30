@@ -67,7 +67,7 @@ Configure Jenkins before running the pipeline:
 3. Confirm the Jenkins agent has Python 3. To use Ollama, make sure the agent can reach `http://localhost:11434/api/chat` and that the `llama3.2` model is pulled where Ollama runs.
 4. Run the Pipeline job and check the archived `security-summary.txt` plus the email delivery.
 
-The report includes severity totals and up to 40 findings. When SonarQube is unavailable, later scan stages may be skipped; the post-build email still runs and identifies reports that were not produced.
+The report includes severity totals and up to 40 findings. A failed SonarQube analysis is recorded as an explicit error, noting that the service may be down or unreachable. Later scan stages may be skipped; the post-build email still runs and identifies reports that were not produced.
 
 ### Ollama connectivity
 

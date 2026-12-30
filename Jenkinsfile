@@ -7,6 +7,8 @@ pipeline {
         SUMMARY_PROVIDER = 'ollama'
         OLLAMA_MODEL = 'llama3.2'
         OLLAMA_URL = 'http://127.0.0.1:11434/api/chat'
+        SONAR_ANALYSIS_STATUS = 'not run'
+        SONAR_ANALYSIS_ERROR = ''
     }
 
     stages {
@@ -37,12 +39,21 @@ pipeline {
 
         stage('SonarQube analysis') {
             steps {
-                withSonarQubeEnv('Sonar') {
-                    sh '''
-                        "$SONAR_HOME/bin/sonar-scanner" \
-                          -Dsonar.projectName=DevSecOps \
-                          -Dsonar.projectKey=DevSecops
-                    '''
+                script {
+                    try {
+                        withSonarQubeEnv('Sonar') {
+                            sh '''
+                                "$SONAR_HOME/bin/sonar-scanner" \
+                                  -Dsonar.projectName=DevSecOps \
+                                  -Dsonar.projectKey=DevSecops
+                            '''
+                        }
+                        env.SONAR_ANALYSIS_STATUS = 'completed'
+                    } catch (err) {
+                        env.SONAR_ANALYSIS_STATUS = 'failed'
+                        env.SONAR_ANALYSIS_ERROR = 'SonarQube analysis failed. The service may be down or unreachable; check the Jenkins console for the cause.'
+                        throw err
+                    }
                 }
             }
         }
